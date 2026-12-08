@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'api.dart';
+import 'home_screen.dart';
 
 void main() => runApp(const MyApp());
 
@@ -84,11 +86,12 @@ class _JoinScreenState extends State<JoinScreen> {
                     trailing: m['role'] == 'MANAGER'
                         ? const Chip(label: Text('총무'))
                         : null,
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('${m['name']}님 환영합니다!')),
-                      );
-                    },
+                    onTap: () => Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => HomeScreen(team: _team!, member: m),
+                      ),
+                    ),
                   )).toList(),
                 ),
               ),

@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'api.dart';
+import 'game_detail_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  final Map<String, dynamic> team;
+  final Map<String, dynamic> member;
+  const HomeScreen({super.key, required this.team, required this.member});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = [
+      GamesTab(team: widget.team, member: widget.member),
+      const Center(child: Text('회비 화면은 다음 단계에서 만들어요')),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.team['name']),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(child: Text('${widget.member['name']}님')),
+          ),
+        ],
+      ),
+      body: tabs[_tab],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.sports_baseball), label: '경기'),
+          NavigationDestination(icon: Icon(Icons.payments), label: '회비'),
+        ],
+      ),
+    );
+  }
+}
+
+class GamesTab extends StatefulWidget {
+  final Map<String, dynamic> team;
+  final Map<String, dynamic> member;
+  const GamesTab({super.key, required this.team, required this.member});
+
+  @override
+  State<GamesTab> createState() => _GamesTabState();
+}
+
+class _GamesTabState extends State<GamesTab> {
+  late Future<List<dynamic>> _games;
+
+  @override
+  void initState() {
+    super.initState();
+    _games = Api.getGames(widget.team['id']);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<dynamic>>(
+      future: _games,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final games = snapshot.data!;
+        if (games.isEmpty) {
+          return const Center(child: Text('등록된 경기가 없어요'));
+        }
+        return ListView.separated(
+          itemCount: games.length,
+          separatorBuilder: (_, __) => const Divider(height: 1),
+          itemBuilder: (context, i) {
+            final g = games[i];
+            return ListTile(
+              leading: const Icon(Icons.event),
+              title: Text('vs ${g['opponent']}'),
+              subtitle: Text('${formatDate(g['gameDate'])} · ${g['place'] ?? ''}'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => GameDetailScreen(game: g, member: widget.member),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+// "2026-12-13T10:00:00" → "12월 13일(일) 10:00"
+String formatDate(String? iso) {
+  if (iso == null) return '';
+  final d = DateTime.parse(iso);
+  const days = ['월', '화', '수', '목', '금', '토', '일'];
+  final hh = d.hour.toString().padLeft(2, '0');
+  final mm = d.minute.toString().padLeft(2, '0');
+  return '${d.month}월 ${d.day}일(${days[d.weekday - 1]}) $hh:$mm';
+}
