@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'game_detail_screen.dart';
+import 'fees_tab.dart';
+import 'main.dart';
 
 class HomeScreen extends StatefulWidget {
   final Map<String, dynamic> team;
@@ -18,7 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final tabs = [
       GamesTab(team: widget.team, member: widget.member),
-      const Center(child: Text('회비 화면은 다음 단계에서 만들어요')),
+      FeesTab(team: widget.team, member: widget.member),
     ];
 
     return Scaffold(
@@ -28,6 +30,14 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(child: Text('${widget.member['name']}님')),
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: '나가기',
+            onPressed: () => Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const JoinScreen()),
+            ),
           ),
         ],
       ),
