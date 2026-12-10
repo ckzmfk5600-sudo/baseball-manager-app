@@ -43,6 +43,21 @@ class Api {
     _check(res);
   }
 
+  static Future<void> createGame(int teamId, String opponent, DateTime gameDate,
+      String place, DateTime voteDeadline) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/teams/$teamId/games'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'opponent': opponent,
+        'gameDate': gameDate.toIso8601String(),
+        'place': place,
+        'voteDeadline': voteDeadline.toIso8601String(),
+      }),
+    );
+    _check(res);
+  }
+
   static Future<void> pay(int feeId, int memberId) async {
     final res = await http.post(
       Uri.parse('$baseUrl/fees/$feeId/payments'),

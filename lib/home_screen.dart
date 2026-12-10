@@ -3,6 +3,8 @@ import 'api.dart';
 import 'game_detail_screen.dart';
 import 'fees_tab.dart';
 import 'main.dart';
+import 'game_create_screen.dart';
+
 
 class HomeScreen extends StatefulWidget {
   final Map<String, dynamic> team;
@@ -53,7 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
 class GamesTab extends StatefulWidget {
   final Map<String, dynamic> team;
   final Map<String, dynamic> member;
@@ -63,8 +64,11 @@ class GamesTab extends StatefulWidget {
   State<GamesTab> createState() => _GamesTabState();
 }
 
+
 class _GamesTabState extends State<GamesTab> {
   late Future<List<dynamic>> _games;
+
+  bool get _isManager => widget.member['role'] == 'MANAGER';
 
   @override
   void initState() {
@@ -72,38 +76,62 @@ class _GamesTabState extends State<GamesTab> {
     _games = Api.getGames(widget.team['id']);
   }
 
+  void _reload() {
+    setState(() => _games = Api.getGames(widget.team['id']));
+  }
+
+  Future<void> _openCreate() async {
+    final created = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => GameCreateScreen(teamId: widget.team['id'])),
+    );
+    if (created == true) _reload();   // 등록했으면 목록 새로고침
+  }
+
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<dynamic>>(
-      future: _games,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final games = snapshot.data!;
-        if (games.isEmpty) {
-          return const Center(child: Text('등록된 경기가 없어요'));
-        }
-        return ListView.separated(
-          itemCount: games.length,
-          separatorBuilder: (_, __) => const Divider(height: 1),
-          itemBuilder: (context, i) {
-            final g = games[i];
-            return ListTile(
-              leading: const Icon(Icons.event),
-              title: Text('vs ${g['opponent']}'),
-              subtitle: Text('${formatDate(g['gameDate'])} · ${g['place'] ?? ''}'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => GameDetailScreen(game: g, member: widget.member),
-                ),
-              ),
-            );
-          },
-        );
-      },
+    return Scaffold(
+      floatingActionButton: _isManager
+          ? FloatingActionButton.extended(
+        onPressed: _openCreate,
+        icon: const Icon(Icons.add),
+        label: const Text('경기 등록'),
+      )
+          : null,
+      body: FutureBuilder<List<dynamic>>(
+        future: _games,
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final games = snapshot.data!;
+          if (games.isEmpty) {
+            return const Center(child: Text('등록된 경기가 없어요'));
+          }
+          return RefreshIndicator(
+            onRefresh: () async => _reload(),
+            child: ListView.separated(
+              itemCount: games.length,
+              separatorBuilder: (_, __) => const Divider(height: 1),
+              itemBuilder: (context, i) {
+                final g = games[i];
+                return ListTile(
+                  leading: const Icon(Icons.event),
+                  title: Text('vs ${g['opponent']}'),
+                  subtitle: Text('${formatDate(g['gameDate'])} · ${g['place'] ?? ''}'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => GameDetailScreen(game: g, member: widget.member),
+                    ),
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }
