@@ -4,23 +4,29 @@ import 'api.dart';
 import 'home_screen.dart';
 import 'start_screen.dart';
 import 'profile_form_screen.dart';
+import 'session.dart';
 
-void main() => runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final session = await Session.load();
+  runApp(MyApp(session: session));
+}
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
+  final Map<String, dynamic>? session;
+  const MyApp({super.key, this.session});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '우리 야구단',
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      home: const StartScreen(),
+      home: session == null
+          ? const StartScreen()
+          : HomeScreen(team: session!['team'], member: session!['member']),
     );
   }
 }
-
 class JoinScreen extends StatefulWidget {
   const JoinScreen({super.key});
 
@@ -92,13 +98,25 @@ class _JoinScreenState extends State<JoinScreen> {
                     trailing: m['role'] == 'MANAGER'
                         ? const Chip(label: Text('총무'))
                         : null,
-                    onTap: () => Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => HomeScreen(team: _team!, member: m),
-                      ),
-                          (_) => false,
-                    ),
+                    onTap: () async {
+                      final pin = await askPin(context, '${m['name']}님 PIN',
+                          '처음 로그인이면 앞으로 쓸 PIN 4자리를 정해주세요');
+                      if (pin == null) return;
+                      try {
+                        final result = await Api.login(m['id'], pin);
+                        await Session.save(_team!, result['member'], result['token']);
+                        if (!mounted) return;
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => HomeScreen(team: _team!, member: result['member']),
+                          ),
+                              (_) => false,
+                        );
+                      } catch (e) {
+                        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+                      }
+                    },
                   )).toList(),
                 ),
               ),
@@ -115,4 +133,33 @@ class _JoinScreenState extends State<JoinScreen> {
       ),
     );
   }
+
+}
+
+// PIN 4자리 입력 창. 취소하면 null
+Future<String?> askPin(BuildContext context, String title, String hint) {
+  final ctrl = TextEditingController();
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: TextField(
+        controller: ctrl,
+        autofocus: true,
+        obscureText: true,
+        maxLength: 4,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(helperText: hint),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('취소')),
+        FilledButton(
+          onPressed: () {
+            if (RegExp(r'^\d{4}$').hasMatch(ctrl.text)) Navigator.pop(ctx, ctrl.text);
+          },
+          child: const Text('확인'),
+        ),
+      ],
+    ),
+  );
 }

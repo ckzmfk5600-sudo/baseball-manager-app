@@ -5,6 +5,7 @@ import 'fees_tab.dart';
 import 'package:flutter/services.dart';
 import 'start_screen.dart';
 import 'game_create_screen.dart';
+import 'session.dart';
 
 
 class HomeScreen extends StatefulWidget {
@@ -38,11 +39,15 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: '나가기',
-            onPressed: () => Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const StartScreen()),
-                  (_) => false,
-            ),
+            onPressed: () async {
+              await Session.clear();
+              if (!context.mounted) return;
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => const StartScreen()),
+                    (_) => false,
+              );
+            },
           ),
         ],
       ),
