@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'game_detail_screen.dart';
 import 'fees_tab.dart';
-import 'main.dart';
+import 'package:flutter/services.dart';
+import 'start_screen.dart';
 import 'game_create_screen.dart';
 
 
@@ -29,16 +30,18 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text(widget.team['name']),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(child: Text('${widget.member['name']}님')),
+          IconButton(
+            icon: const Icon(Icons.group_add),
+            tooltip: '초대 코드',
+            onPressed: () => showInviteCodeDialog(context, widget.team['inviteCode']),
           ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: '나가기',
-            onPressed: () => Navigator.pushReplacement(
+            onPressed: () => Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (_) => const JoinScreen()),
+              MaterialPageRoute(builder: (_) => const StartScreen()),
+                  (_) => false,
             ),
           ),
         ],
@@ -144,4 +147,36 @@ String formatDate(String? iso) {
   final hh = d.hour.toString().padLeft(2, '0');
   final mm = d.minute.toString().padLeft(2, '0');
   return '${d.month}월 ${d.day}일(${days[d.weekday - 1]}) $hh:$mm';
+}
+
+// 초대 코드 보여주고 복사하기
+Future<void> showInviteCodeDialog(BuildContext context, String code) {
+  return showDialog(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('팀 초대 코드'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(code,
+              style: Theme.of(ctx).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold, letterSpacing: 4)),
+          const SizedBox(height: 8),
+          const Text('팀원들에게 이 코드를 알려주세요'),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: code));
+            Navigator.pop(ctx);
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('초대 코드를 복사했어요')));
+          },
+          child: const Text('복사'),
+        ),
+        FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('확인')),
+      ],
+    ),
+  );
 }

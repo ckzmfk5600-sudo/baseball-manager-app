@@ -2,18 +2,21 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'home_screen.dart';
+import 'start_screen.dart';
+import 'profile_form_screen.dart';
 
 void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '우리 야구단',
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      home: const JoinScreen(),
+      home: const StartScreen(),
     );
   }
 }
@@ -27,8 +30,11 @@ class JoinScreen extends StatefulWidget {
 
 class _JoinScreenState extends State<JoinScreen> {
   final _codeController = TextEditingController();
+
   Map<String, dynamic>? _team;
+
   List<dynamic> _members = [];
+
   String? _error;
 
   Future<void> _findTeam() async {
@@ -86,14 +92,22 @@ class _JoinScreenState extends State<JoinScreen> {
                     trailing: m['role'] == 'MANAGER'
                         ? const Chip(label: Text('총무'))
                         : null,
-                    onTap: () => Navigator.pushReplacement(
+                    onTap: () => Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
                         builder: (_) => HomeScreen(team: _team!, member: m),
                       ),
+                          (_) => false,
                     ),
                   )).toList(),
                 ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ProfileFormScreen(team: _team)),
+                ),
+                child: const Text('목록에 내 이름이 없나요? 가입하기'),
               ),
             ],
           ],

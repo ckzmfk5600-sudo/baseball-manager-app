@@ -43,6 +43,37 @@ class Api {
     _check(res);
   }
 
+  // POST 보내고 결과 받기 (에러면 서버 메시지로 예외)
+  static Future<dynamic> _post(String path, Map<String, dynamic> data) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl$path'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(data),
+    );
+    _check(res);
+    return jsonDecode(utf8.decode(res.bodyBytes));
+  }
+
+  static Future<dynamic> createTeam(
+      String teamName, String name, int? backNumber, String position) {
+    return _post('/teams', {
+      'name': teamName,
+      'managerName': name,
+      'backNumber': backNumber,
+      'position': position,
+    });
+  }
+
+  static Future<dynamic> joinTeam(
+      String inviteCode, String name, int? backNumber, String position) {
+    return _post('/members', {
+      'inviteCode': inviteCode,
+      'name': name,
+      'backNumber': backNumber,
+      'position': position,
+    });
+  }
+
   static Future<void> createGame(int teamId, String opponent, DateTime gameDate,
       String place, DateTime voteDeadline) async {
     final res = await http.post(
