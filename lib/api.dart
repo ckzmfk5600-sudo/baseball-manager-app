@@ -92,6 +92,17 @@ class Api {
   static Future<void> vote(int gameId, int memberId, String status) =>
       _put('/games/$gameId/attendances', {'memberId': memberId, 'status': status});
 
+  static Future<void> updateGame(int gameId, String opponent, DateTime gameDate,
+      String place, DateTime voteDeadline) =>
+      _put('/games/$gameId', {
+        'opponent': opponent,
+        'gameDate': gameDate.toIso8601String(),
+        'place': place,
+        'voteDeadline': voteDeadline.toIso8601String(),
+      });
+
+  static Future<void> deleteGame(int gameId) => _delete('/games/$gameId');
+
   // ---------- 회비 ----------
   static Future<List<dynamic>> getFees(int teamId) async =>
       await _get('/teams/$teamId/fees');

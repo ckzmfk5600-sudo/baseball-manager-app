@@ -128,12 +128,16 @@ class _GamesTabState extends State<GamesTab> {
                   title: Text('vs ${g['opponent']}'),
                   subtitle: Text('${formatDate(g['gameDate'])} · ${g['place'] ?? ''}'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => GameDetailScreen(game: g, member: widget.member),
-                    ),
-                  ),
+                  onTap: () async {
+                    final changed = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => GameDetailScreen(
+                            game: g, member: widget.member, teamId: widget.team['id']),
+                      ),
+                    );
+                    if (changed == true) _reload();
+                  },
                 );
               },
             ),

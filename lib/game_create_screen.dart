@@ -4,7 +4,8 @@ import 'home_screen.dart';
 
 class GameCreateScreen extends StatefulWidget {
   final int teamId;
-  const GameCreateScreen({super.key, required this.teamId});
+  final Map<String, dynamic>? game;   // 있으면 수정 모드
+  const GameCreateScreen({super.key, required this.teamId, this.game});
 
   @override
   State<GameCreateScreen> createState() => _GameCreateScreenState();
@@ -16,6 +17,22 @@ class _GameCreateScreenState extends State<GameCreateScreen> {
   DateTime? _gameDate;
   DateTime? _deadline;
   bool _saving = false;
+
+  bool get _isEdit => widget.game != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final g = widget.game;
+    if (g != null) {
+      _opponentCtrl.text = g['opponent'] ?? '';
+      _placeCtrl.text = g['place'] ?? '';
+      _gameDate = DateTime.parse(g['gameDate']);
+      _deadline = g['voteDeadline'] != null
+          ? DateTime.parse(g['voteDeadline'])
+          : DateTime(_gameDate!.year, _gameDate!.month, _gameDate!.day - 2, 23, 59);
+    }
+  }
 
   // 달력 → 시계 순서로 날짜와 시간 고르기
   Future<DateTime?> _pickDateTime(DateTime initial) async {
@@ -68,8 +85,13 @@ class _GameCreateScreenState extends State<GameCreateScreen> {
 
     setState(() => _saving = true);
     try {
-      await Api.createGame(widget.teamId, _opponentCtrl.text.trim(), _gameDate!,
-          _placeCtrl.text.trim(), _deadline!);
+      if (_isEdit) {
+        await Api.updateGame(widget.game!['id'], _opponentCtrl.text.trim(),
+            _gameDate!, _placeCtrl.text.trim(), _deadline!);
+      } else {
+        await Api.createGame(widget.teamId, _opponentCtrl.text.trim(), _gameDate!,
+            _placeCtrl.text.trim(), _deadline!);
+      }
       if (mounted) Navigator.pop(context, true);   // true = 등록됨
     } catch (e) {
       if (!mounted) return;
@@ -85,7 +107,7 @@ class _GameCreateScreenState extends State<GameCreateScreen> {
     String fmt(DateTime? d) => d == null ? '선택하세요' : formatDate(d.toIso8601String());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('경기 등록')),
+      appBar: AppBar(title: Text(_isEdit ? '경기 수정' : '경기 등록')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -124,7 +146,7 @@ class _GameCreateScreenState extends State<GameCreateScreen> {
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _saving ? null : _save,
-            child: Text(_saving ? '등록 중...' : '등록하기'),
+            child: Text(_saving ? '저장 중...' : (_isEdit ? '수정하기' : '등록하기')),
           ),
         ],
       ),
