@@ -73,6 +73,11 @@ class Api {
     return result;
   }
 
+  static Future<void> changePin(String currentPin, String newPin) =>
+      _put('/auth/pin', {'currentPin': currentPin, 'newPin': newPin});
+
+  static Future<void> resetPin(int memberId) => _delete('/auth/members/$memberId/pin');
+
   // ---------- 경기·투표 ----------
   static Future<List<dynamic>> getGames(int teamId) async =>
       await _get('/teams/$teamId/games');

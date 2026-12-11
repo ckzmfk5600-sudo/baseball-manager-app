@@ -3,10 +3,10 @@ import 'api.dart';
 import 'game_detail_screen.dart';
 import 'fees_tab.dart';
 import 'package:flutter/services.dart';
-import 'start_screen.dart';
-import 'game_create_screen.dart';
-import 'session.dart';
 
+import 'game_create_screen.dart';
+
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final Map<String, dynamic> team;
@@ -32,22 +32,14 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text(widget.team['name']),
         actions: [
           IconButton(
-            icon: const Icon(Icons.group_add),
-            tooltip: '초대 코드',
-            onPressed: () => showInviteCodeDialog(context, widget.team['inviteCode']),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: '나가기',
-            onPressed: () async {
-              await Session.clear();
-              if (!context.mounted) return;
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const StartScreen()),
-                    (_) => false,
-              );
-            },
+            icon: const Icon(Icons.settings),
+            tooltip: '설정',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => SettingsScreen(team: widget.team, member: widget.member),
+              ),
+            ),
           ),
         ],
       ),
