@@ -95,9 +95,9 @@ class _JoinScreenState extends State<JoinScreen> {
                     leading: CircleAvatar(child: Text('${m['backNumber'] ?? ''}')),
                     title: Text(m['name']),
                     subtitle: Text(m['position'] ?? ''),
-                    trailing: m['role'] == 'MANAGER'
-                        ? const Chip(label: Text('총무'))
-                        : null,
+                    trailing: m['role'] == 'MEMBER'
+                        ? null
+                        : Chip(label: Text(roleLabel(m['role']))),
                     onTap: () async {
                       final pin = await askPin(context, '${m['name']}님 PIN',
                           '처음 로그인이면 앞으로 쓸 PIN 4자리를 정해주세요');

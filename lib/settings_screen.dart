@@ -72,6 +72,7 @@ class SettingsScreen extends StatelessWidget {
       if (member['backNumber'] != null) '${member['backNumber']}번',
       if ((member['position'] ?? '').isNotEmpty) member['position'],
       _isManager ? '총무' : '팀원',
+      roleLabel(member['role']),
     ].join(' · ');
 
     return Scaffold(
@@ -97,12 +98,12 @@ class SettingsScreen extends StatelessWidget {
           ),
           if (_isManager)
             ListTile(
-              leading: const Icon(Icons.lock_reset),
-              title: const Text('팀원 PIN 초기화'),
-              subtitle: const Text('PIN을 잊은 팀원이 있을 때'),
+              leading: const Icon(Icons.manage_accounts),
+              title: const Text('팀원 관리'),
+              subtitle: const Text('감독 지정, PIN 초기화'),
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => PinResetScreen(team: team, member: member)),
+                MaterialPageRoute(builder: (_) => MemberManageScreen(team: team, member: member)),
               ),
             ),
           const Divider(),
@@ -118,55 +119,90 @@ class SettingsScreen extends StatelessWidget {
 }
 
 // 총무용: 팀원 목록에서 골라 PIN 초기화
-class PinResetScreen extends StatelessWidget {
+// 총무용: 팀원을 눌러 감독 지정/해제, PIN 초기화
+class MemberManageScreen extends StatefulWidget {
   final Map<String, dynamic> team;
   final Map<String, dynamic> member;
-  const PinResetScreen({super.key, required this.team, required this.member});
+  const MemberManageScreen({super.key, required this.team, required this.member});
 
-  Future<void> _reset(BuildContext context, Map<String, dynamic> m) async {
-    final ok = await showDialog<bool>(
+  @override
+  State<MemberManageScreen> createState() => _MemberManageScreenState();
+}
+
+class _MemberManageScreenState extends State<MemberManageScreen> {
+  late Future<List<dynamic>> _members;
+
+  @override
+  void initState() {
+    super.initState();
+    _members = Api.getMembers(widget.team['id']);
+  }
+
+  void _toast(String msg) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+
+  Future<void> _run(Future<void> Function() action, String done) async {
+    try {
+      await action();
+      _toast(done);
+      setState(() => _members = Api.getMembers(widget.team['id']));   // 목록 새로고침
+    } catch (e) {
+      _toast(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  Future<void> _openMenu(Map<String, dynamic> m) async {
+    final isCoach = m['role'] == 'COACH';
+    final choice = await showModalBottomSheet<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('PIN 초기화'),
-        content: Text('${m['name']}님의 PIN을 초기화할까요?\n'
-            '다음에 로그인할 때 입력한 4자리가 새 PIN이 돼요.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('초기화')),
-        ],
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(title: Text(m['name'], style: const TextStyle(fontWeight: FontWeight.bold))),
+            ListTile(
+              leading: const Icon(Icons.sports),
+              title: Text(isCoach ? '감독 해제' : '감독으로 지정'),
+              onTap: () => Navigator.pop(ctx, 'role'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_reset),
+              title: const Text('PIN 초기화'),
+              onTap: () => Navigator.pop(ctx, 'pin'),
+            ),
+          ],
+        ),
       ),
     );
-    if (ok != true || !context.mounted) return;
-    try {
-      await Api.resetPin(m['id']);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('${m['name']}님 PIN을 초기화했어요. 바로 로그인하라고 알려주세요.')));
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
-      }
+    if (!mounted) return;
+
+    if (choice == 'role') {
+      await _run(() => Api.changeRole(m['id'], isCoach ? 'MEMBER' : 'COACH'),
+          isCoach ? '${m['name']}님 감독을 해제했어요' : '${m['name']}님을 감독으로 지정했어요');
+    } else if (choice == 'pin') {
+      await _run(() => Api.resetPin(m['id']),
+          '${m['name']}님 PIN을 초기화했어요. 바로 로그인하라고 알려주세요.');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('팀원 PIN 초기화')),
+      appBar: AppBar(title: const Text('팀원 관리')),
       body: FutureBuilder<List<dynamic>>(
-        future: Api.getMembers(team['id']),
+        future: _members,
         builder: (context, snapshot) {
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-          final others = snapshot.data!.where((m) => m['id'] != member['id']).toList();
+          final others =
+          snapshot.data!.where((m) => m['id'] != widget.member['id']).toList();
           return ListView(
             children: others
                 .map((m) => ListTile(
               leading: CircleAvatar(child: Text('${m['backNumber'] ?? ''}')),
               title: Text(m['name']),
-              trailing: const Icon(Icons.lock_reset),
-              onTap: () => _reset(context, m),
+              subtitle: Text(roleLabel(m['role'])),
+              trailing: const Icon(Icons.more_vert),
+              onTap: () => _openMenu(m),
             ))
                 .toList(),
           );

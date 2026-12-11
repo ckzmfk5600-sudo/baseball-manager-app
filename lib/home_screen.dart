@@ -181,3 +181,9 @@ Future<void> showInviteCodeDialog(BuildContext context, String code) {
     ),
   );
 }
+
+String roleLabel(String? role) => switch (role) {
+  'MANAGER' => '총무',
+  'COACH' => '감독',
+  _ => '팀원',
+};

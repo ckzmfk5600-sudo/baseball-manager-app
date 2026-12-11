@@ -82,6 +82,9 @@ class Api {
   static Future<List<dynamic>> getGames(int teamId) async =>
       await _get('/teams/$teamId/games');
 
+  static Future<void> changeRole(int memberId, String role) =>
+      _put('/members/$memberId/role', {'role': role});
+
   static Future<void> createGame(int teamId, String opponent, DateTime gameDate,
       String place, DateTime voteDeadline) =>
       _post('/teams/$teamId/games', {
