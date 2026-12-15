@@ -3,8 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class Api {
+  // 배포 후에는 AWS 서버 주소로 바꾸면 돼요 (예: 'http://13.125.xxx.xxx:8080/api')
+  static const String? deployUrl = null;
+
   static String get baseUrl =>
-      kIsWeb ? 'http://localhost:8080/api' : 'http://10.0.2.2:8080/api';
+      deployUrl ??
+          (kIsWeb ? 'http://localhost:8080/api' : 'http://10.0.2.2:8080/api');
 
   // 로그인하면 여기에 출입증이 들어가요
   static String? token;
