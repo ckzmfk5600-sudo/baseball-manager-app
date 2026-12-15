@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'game_create_screen.dart';
 
 import 'settings_screen.dart';
+import 'notices_tab.dart';
 
 class HomeScreen extends StatefulWidget {
   final Map<String, dynamic> team;
@@ -25,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final tabs = [
       GamesTab(team: widget.team, member: widget.member),
       FeesTab(team: widget.team, member: widget.member),
+      NoticesTab(team: widget.team, member: widget.member),
     ];
 
     return Scaffold(
@@ -50,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.sports_baseball), label: '경기'),
           NavigationDestination(icon: Icon(Icons.payments), label: '회비'),
+          NavigationDestination(icon: Icon(Icons.campaign), label: '공지'),
         ],
       ),
     );

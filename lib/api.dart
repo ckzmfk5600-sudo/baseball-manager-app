@@ -130,4 +130,16 @@ class Api {
 
   static Future<void> cancelPayment(int feeId, int memberId) =>
       _delete('/fees/$feeId/payments/$memberId');
+
+  // ---------- 공지 ----------
+  static Future<List<dynamic>> getNotices(int teamId) async =>
+      await _get('/teams/$teamId/notices');
+
+  static Future<void> createNotice(int teamId, String title, String content, bool pinned) =>
+      _post('/teams/$teamId/notices', {'title': title, 'content': content, 'pinned': pinned});
+
+  static Future<void> updateNotice(int noticeId, String title, String content, bool pinned) =>
+      _put('/notices/$noticeId', {'title': title, 'content': content, 'pinned': pinned});
+
+  static Future<void> deleteNotice(int noticeId) => _delete('/notices/$noticeId');
 }
