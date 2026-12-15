@@ -2,7 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:usesCleartextTraffic="true"
-        android:label="baseball_app"
+        android:label="우리 야구단"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
