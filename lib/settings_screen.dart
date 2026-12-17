@@ -120,6 +120,26 @@ class SettingsScreen extends StatelessWidget {
               }
             },
           ),
+
+          if (_isManager)
+            ListTile(
+              leading: const Icon(Icons.event_available),
+              title: const Text('월요일 투표 알림 미리 보내기'),
+              subtitle: const Text('이번 주 경기 미투표자에게 지금 보내기'),
+              onTap: () async {
+                try {
+                  await Api.testMondayPush();
+                  if (context.mounted) _toast(context, '보냈어요');
+                } catch (e) {
+                  if (context.mounted) _toast(context, e.toString().replaceFirst('Exception: ', ''));
+                }
+              },
+            ),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('나가기'),
+            onTap: () => _logout(context),
+          ),
         ],
       ),
     );

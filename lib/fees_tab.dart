@@ -57,6 +57,21 @@ class _FeesTabState extends State<FeesTab> {
     }
   }
 
+  Future<void> _remind() async {
+    try {
+      final count = await Api.remindUnpaid(_selectedFee!['id']);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$count명에게 납부 알림을 보냈어요')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
   Future<void> _showCreateDialog() async {
     final monthCtrl = TextEditingController();
     final amountCtrl = TextEditingController();
@@ -152,6 +167,15 @@ class _FeesTabState extends State<FeesTab> {
             ),
           ),
         ),
+
+        if (_isManager && unpaid.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _remind,
+            icon: const Icon(Icons.notifications_active),
+            label: Text('미납자 ${unpaid.length}명에게 납부 알림 보내기'),
+          ),
+        ],
         const SizedBox(height: 16),
         if (_isManager)
           const Text('이름을 누르면 납부 체크/취소돼요',
