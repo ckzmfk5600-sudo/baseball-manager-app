@@ -5,10 +5,30 @@ import 'home_screen.dart';
 import 'start_screen.dart';
 import 'profile_form_screen.dart';
 import 'session.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
+// 앱이 켜져 있을 때 온 알림을 화면 아래에 띄우기 위한 열쇠
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+
+  await Firebase.initializeApp();
+
+
+  FirebaseMessaging.onMessage.listen((message) {
+    final n = message.notification;
+    if (n == null) return;
+    messengerKey.currentState?.showSnackBar(
+      SnackBar(content: Text('${n.title ?? ''}\n${n.body ?? ''}')),
+    );
+  });
+
   final session = await Session.load();
+
+
   runApp(MyApp(session: session));
 }
 
@@ -20,6 +40,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '우리 야구단',
+      scaffoldMessengerKey: messengerKey,
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
       home: session == null
           ? const StartScreen()

@@ -71,7 +71,7 @@ class SettingsScreen extends StatelessWidget {
     final info = [
       if (member['backNumber'] != null) '${member['backNumber']}번',
       if ((member['position'] ?? '').isNotEmpty) member['position'],
-      _isManager ? '총무' : '팀원',
+
       roleLabel(member['role']),
     ].join(' · ');
 
@@ -108,9 +108,17 @@ class SettingsScreen extends StatelessWidget {
             ),
           const Divider(),
           ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('나가기'),
-            onTap: () => _logout(context),
+            leading: const Icon(Icons.notifications_active),
+            title: const Text('알림 테스트'),
+            subtitle: const Text('나에게 테스트 알림 보내기'),
+            onTap: () async {
+              try {
+                await Api.sendTestPush();
+                if (context.mounted) _toast(context, '보냈어요! 잠시 뒤 알림을 확인하세요');
+              } catch (e) {
+                if (context.mounted) _toast(context, e.toString().replaceFirst('Exception: ', ''));
+              }
+            },
           ),
         ],
       ),

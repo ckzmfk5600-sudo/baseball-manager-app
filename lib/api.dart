@@ -4,7 +4,8 @@ import 'package:http/http.dart' as http;
 
 class Api {
   // 배포 후에는 AWS 서버 주소로 바꾸면 돼요 (예: 'http://13.125.xxx.xxx:8080/api')
-  static const String? deployUrl = 'http://32.237.75.174:8080/api';
+  //static const String? deployUrl = null;                              // 로컬 테스트
+  static const String? deployUrl = 'http://32.237.75.174:8080/api'; // AWS
 
   static String get baseUrl =>
       deployUrl ??
@@ -19,6 +20,11 @@ class Api {
   };
 
   static Uri _u(String path) => Uri.parse('$baseUrl$path');
+
+  static Future<void> saveFcmToken(String token) =>
+      _put('/members/me/fcm-token', {'token': token});
+
+  static Future<void> sendTestPush() => _post('/push/test');
 
   // 응답 처리: 200이 아니면 서버 메시지로 예외
   static dynamic _handle(http.Response res) {

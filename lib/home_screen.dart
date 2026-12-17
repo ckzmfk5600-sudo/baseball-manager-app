@@ -8,6 +8,7 @@ import 'game_create_screen.dart';
 
 import 'settings_screen.dart';
 import 'notices_tab.dart';
+import 'push.dart';
 
 class HomeScreen extends StatefulWidget {
   final Map<String, dynamic> team;
@@ -20,6 +21,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  @override
+  void initState() {
+    super.initState();
+    Push.register();   // 홈에 들어올 때마다 이 폰의 알림 주소를 서버에 저장
+  }
 
   @override
   Widget build(BuildContext context) {
